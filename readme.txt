@@ -1,5 +1,7 @@
 mnpy氏により作成された m-select をベースに、bmz-player 向けの拡張を加えたスキンです。
 
+Antiqueでは、`note.auto` 対応版のBMZ PlayerでAUTO SCRATCHを使うと、自動演奏する皿に別色ノーツを表示します。「AUTO SCRATCHのノーツを非表示」がOFFのときに表示します。O2の4鍵は引き続き同じ別色素材を使います。
+
 --- 以下、readme.txt 原文 ---
 
 ダウンロードありがとうございます

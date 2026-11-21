@@ -1171,8 +1171,7 @@ local function main()
 			{id = "img_mine_b", src = "src_mine", x = 276, y = 0, w = 48, h = 36},
 			{id = "img_mine_s", src = "src_mine", x = 108, y = 0, w = 108, h = 36},
 			
-			-- TODO: 新たに追加したほうが良いか
-			-- ノーツタイプO2にオートスクラッチ用ノーツを使用
+			-- O2の4鍵とBMZの自動演奏皿で共用する
 			{id = "img_note_a", src = "src_notes", x = 0, y = 0,   w = 108, h = 36},
 			{id = "img_lne_a", src = "src_notes",  x = 0, y = 36,  w = 108, h = 36},
 			{id = "img_lns_a", src = "src_notes",  x = 0, y = 72,  w = 108, h = 36},
@@ -1314,6 +1313,9 @@ local function main()
 			{id = "num_cover_lift_white",	src = "src_number_lane", x = 0, y = 20, w = 180, h = 20, divx = 10, digit = 4, align = 2, ref = 314}
 		}
 		
+		local function auto_scratch(image)
+			return {"", "", "", "", "", "", "", image}
+		end
 		parts.play.note = {
 			id			= "notes",
 			note		= {},
@@ -1330,6 +1332,19 @@ local function main()
 			mine		= {},
 			hidden		= {},
 			processed	= {},
+			auto		= {
+				note		= auto_scratch("img_note_a"),
+				lnend		= auto_scratch("img_lne_a"),
+				lnstart		= auto_scratch("img_lns_a"),
+				lnbody		= auto_scratch("img_lnb_a"),
+				lnactive	= auto_scratch("img_lna_a"),
+				hcnend		= auto_scratch("img_hcne_a"),
+				hcnstart	= auto_scratch("img_hcns_a"),
+				hcnbody		= auto_scratch("img_hcnb_a"),
+				hcnactive	= auto_scratch("img_hcna_a"),
+				hcndamage	= auto_scratch("img_hcnd_a"),
+				hcnreactive	= auto_scratch("img_hcnr_a"),
+			},
 			size		= note_param.size,
 			group		= {{id = "img_section", offset = 3, dst = {{x = geo.lane.x , y = geo.lane.y, w = geo.lane.w, h = 1, r = 128, g = 128, b = 128, a = 255 + value_offset.section.a}}}},
 			time		= {{id = "img_section", offset = 3, dst = {{x = geo.lane.x , y = geo.lane.y, w = geo.lane.w, h = 1, r = 100, g = 100, b = 255, a = 255 + value_offset.section.a}}}},
