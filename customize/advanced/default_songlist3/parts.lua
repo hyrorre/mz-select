@@ -2,6 +2,17 @@ local parts = {}
 
 local ID_LIST_TITLE = get_offset_id()
 
+local FOLDER_DISTRIBUTION = "フォルダ分布"
+local folder_distribution_ops
+if bmz then
+	folder_distribution_ops = {off = get_property_op(), lamp = get_property_op(), score = get_property_op()}
+	parts.property = {{name = FOLDER_DISTRIBUTION, def = "OFF", item = {
+		{name = "OFF", op = folder_distribution_ops.off},
+		{name = "LAMP", op = folder_distribution_ops.lamp},
+		{name = "SCORE", op = folder_distribution_ops.score},
+	}}}
+end
+
 parts.filepath = {
 	{name = "ソングリストに使用するフォント(fnt)", path = "customize/advanced/default_songlist3/fnt/*.fnt", def = "songlist.fnt"},
 }
@@ -205,6 +216,34 @@ local function load()
 		{id = "default_songlist2"},
 		{id = "default_songlist2_bar_select", loop = 0, blend = 2, dst = {{time = 0, x = 1170, y = 513, w = 750, h = 54, a =255},{time = 2000, a = 104}}},
 	}
+	if folder_distribution_ops then
+		local mode = skin_config.option[FOLDER_DISTRIBUTION]
+		local graph
+		if mode == folder_distribution_ops.lamp then
+			graph = {src = "src-default-songlist2-songbar", x = 690, y = 486, w = 11, h = 15,
+				divx = 11, distribution = "currentFolderLamp"}
+		elseif mode == folder_distribution_ops.score then
+			local source_id = "src-default-songlist2-score-rank-colors"
+			table.insert(parts.source, {id = source_id, path = "customize/advanced/default_songlist3/score_rank_colors.png"})
+			graph = {src = source_id, x = 0, y = 0, w = 9, h = 1, divx = 9, distribution = "currentFolderScoreRank"}
+		end
+		if graph then
+			local lamp = mode == folder_distribution_ops.lamp
+			local names = lamp and {"NO PLAY", "FAILED", "ASSIST", "L-ASSIST", "EASY", "NORMAL", "HARD", "EXH", "FC", "PFC", "MAX"}
+				or {"F", "E", "D", "C", "B", "A", "AA", "AAA"}
+			local labels = {}
+			for row, name in ipairs(names) do
+				-- The SCORE palette reserves index 0 for charts without a score.
+				table.insert(labels, {index = lamp and row - 1 or row, text = name})
+			end
+			graph.labels = {font = "font-default-commonparts-m_select1", items = labels}
+			graph.id = "default_songlist2_current_folder_distribution"
+			graph.angle = 1
+			table.insert(parts.graph, graph)
+			-- Align the distribution with the default scrollbar at x = 1888.
+			table.insert(parts.destination, {id = graph.id, dst = {{x = 1870, y = 270, w = 14, h = 540}}})
+		end
+	end
 	return parts
 end
 
