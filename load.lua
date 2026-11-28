@@ -104,7 +104,8 @@ function load_parts()
 	skin.customTimers = {}
 
 	skin.destination = {}
-	local v1_destinations = {}
+	local v1_entries = {}
+	local v2_part
 	
 	do
 		local f = io.open("skin/" .. folder_name .. "/customize/advanced/enable.txt", "r")
@@ -115,28 +116,31 @@ function load_parts()
 			if skin_config then
 				local parts_status, parts = pcall(function() return dofile(path).load() end)
 				if parts_status and parts then
+					local is_v1 = false
 					if parts.bmzDetailMenu then
+						v2_part = parts
 						skin.bmzDetailMenu = parts.bmzDetailMenu
 					elseif parts.bmzDetailOptions == 1 and parts.bmzDetailOptionsNumbers == true then
+						is_v1 = true
 						skin.bmzDetailOptions = 1
 						skin.bmzDetailOptionsNumbers = true
 						skin.bmzDetailOptionsClose = parts.bmzDetailOptionsClose == true
-						for _, destination in pairs(parts.destination or {}) do
-							v1_destinations[destination] = true
-						end
 					end
 					append_all(skin.property, parts.property)
 					if parts.bmzBattleInfo then skin.bmzBattleInfo = true end
 					append_all(skin.filepath, parts.filepath)
 					append_all(skin.offset, parts.offset)
-					append_all(skin.source, parts.source)
-					append_all(skin.font, parts.font)
-					append_all(skin.image, parts.image)
-					append_all(skin.imageset, parts.imageset)
-					append_all(skin.value, parts.value)
-					append_all(skin.text, parts.text)
-					append_all(skin.panel, parts.panel)
-					append_all(skin.slider, parts.slider)
+					for _, field in ipairs({"source", "font", "image", "imageset", "value", "text",
+							"panel", "slider", "graph", "judgegraph", "bpmgraph", "customEvents",
+							"customTimers", "destination"}) do
+						local entries = skin[field]
+						local first = #entries + 1
+						append_all(entries, parts[field])
+						if is_v1 and first <= #entries then
+							v1_entries[field] = v1_entries[field] or {}
+							for index = first, #entries do v1_entries[field][index] = true end
+						end
+					end
 					if parts.songlist then
 						skin.songlist.id = parts.songlist.id
 						skin.songlist.center = parts.songlist.center
@@ -152,12 +156,6 @@ function load_parts()
 						append_all(skin.songlist.label, parts.songlist.label)
 						skin.songlist.graph = parts.songlist.graph
 					end				
-					append_all(skin.graph, parts.graph)
-					append_all(skin.judgegraph, parts.judgegraph)
-					append_all(skin.bpmgraph, parts.bpmgraph)
-					append_all(skin.customEvents, parts.customEvents)
-					append_all(skin.customTimers, parts.customTimers)
-					append_all(skin.destination, parts.destination)
 					load_log:write("...OK\n")
 				else
 					print("m-select error: " .. tostring(parts))
@@ -181,11 +179,24 @@ function load_parts()
 		load_log:close()
 	end
 	
-	if skin.bmzDetailOptions == 1 then
+	if v2_part then
+		for field, indices in pairs(v1_entries) do
+			local v2_ids = {}
+			for _, entry in pairs(v2_part[field] or {}) do
+				if entry.id ~= nil then v2_ids[tostring(entry.id)] = true end
+			end
+			local entries = {}
+			for index, entry in ipairs(skin[field]) do
+				if not (indices[index] and (field == "destination" or v2_ids[tostring(entry.id)])) then
+					table.insert(entries, entry)
+				end
+			end
+			skin[field] = entries
+		end
+	elseif skin.bmzDetailOptions == 1 then
 		local destinations = {}
 		for _, destination in ipairs(skin.destination) do
-			if (skin.bmzDetailMenu and not v1_destinations[destination])
-					or (not skin.bmzDetailMenu and not destination.bmzLegacyAssist) then
+			if not destination.bmzLegacyAssist then
 				table.insert(destinations, destination)
 			end
 		end
