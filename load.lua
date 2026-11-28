@@ -114,11 +114,7 @@ function load_parts()
 			if skin_config then
 				local parts_status, parts = pcall(function() return dofile(path).load() end)
 				if parts_status and parts then
-					if parts.bmzDetailOptions == 1 then
-						skin.bmzDetailOptions = 1
-						skin.bmzDetailOptionsNumbers = parts.bmzDetailOptionsNumbers == true
-						skin.bmzDetailOptionsClose = parts.bmzDetailOptionsClose == true
-					end
+					if parts.bmzDetailMenu then skin.bmzDetailMenu = parts.bmzDetailMenu end
 					append_all(skin.property, parts.property)
 					if parts.bmzBattleInfo then skin.bmzBattleInfo = true end
 					append_all(skin.filepath, parts.filepath)
@@ -175,17 +171,6 @@ function load_parts()
 		load_log:close()
 	end
 	
-	-- Replace only the built-in Assist artwork, including its closing animation.
-	-- A disabled or failed detail part leaves the original destinations intact.
-	if skin.bmzDetailOptions == 1 then
-		local destinations = {}
-		for _, destination in ipairs(skin.destination) do
-			if not destination.bmzLegacyAssist then
-				table.insert(destinations, destination)
-			end
-		end
-		skin.destination = destinations
-	end
 	if skin.bmzBattleInfo then
 		-- Keep the top rival picker; replace only the three information bodies.
 		local picker = {
