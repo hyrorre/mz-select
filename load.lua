@@ -104,6 +104,7 @@ function load_parts()
 	skin.customTimers = {}
 
 	skin.destination = {}
+	local v1_destinations = {}
 	
 	do
 		local f = io.open("skin/" .. folder_name .. "/customize/advanced/enable.txt", "r")
@@ -114,7 +115,16 @@ function load_parts()
 			if skin_config then
 				local parts_status, parts = pcall(function() return dofile(path).load() end)
 				if parts_status and parts then
-					if parts.bmzDetailMenu then skin.bmzDetailMenu = parts.bmzDetailMenu end
+					if parts.bmzDetailMenu then
+						skin.bmzDetailMenu = parts.bmzDetailMenu
+					elseif parts.bmzDetailOptions == 1 and parts.bmzDetailOptionsNumbers == true then
+						skin.bmzDetailOptions = 1
+						skin.bmzDetailOptionsNumbers = true
+						skin.bmzDetailOptionsClose = parts.bmzDetailOptionsClose == true
+						for _, destination in pairs(parts.destination or {}) do
+							v1_destinations[destination] = true
+						end
+					end
 					append_all(skin.property, parts.property)
 					if parts.bmzBattleInfo then skin.bmzBattleInfo = true end
 					append_all(skin.filepath, parts.filepath)
@@ -171,6 +181,16 @@ function load_parts()
 		load_log:close()
 	end
 	
+	if skin.bmzDetailOptions == 1 then
+		local destinations = {}
+		for _, destination in ipairs(skin.destination) do
+			if (skin.bmzDetailMenu and not v1_destinations[destination])
+					or (not skin.bmzDetailMenu and not destination.bmzLegacyAssist) then
+				table.insert(destinations, destination)
+			end
+		end
+		skin.destination = destinations
+	end
 	if skin.bmzBattleInfo then
 		-- Keep the top rival picker; replace only the three information bodies.
 		local picker = {
