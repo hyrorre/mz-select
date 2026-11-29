@@ -104,79 +104,69 @@ function load_parts()
 	skin.customTimers = {}
 
 	skin.destination = {}
-	
-	do
-		local f = io.open("skin/" .. folder_name .. "/customize/advanced/enable.txt", "r")
-		local load_log = io.open("skin/" .. folder_name .. "/customize/advanced/load_log.txt", "w")
-		for l in f:lines() do
-			load_log:write(l)
-			local path = "skin/" .. folder_name .. "/customize/advanced/" .. l
-			if skin_config then
-				local parts_status, parts = pcall(function() return dofile(path).load() end)
-				if parts_status and parts then
-					if parts.bmzDetailOptions == 1 then
-						skin.bmzDetailOptions = 1
-						skin.bmzDetailOptionsNumbers = parts.bmzDetailOptionsNumbers == true
-						skin.bmzDetailOptionsClose = parts.bmzDetailOptionsClose == true
-					end
-					append_all(skin.property, parts.property)
-					if parts.bmzBattleInfo then skin.bmzBattleInfo = true end
-					append_all(skin.filepath, parts.filepath)
-					append_all(skin.offset, parts.offset)
-					append_all(skin.source, parts.source)
-					append_all(skin.font, parts.font)
-					append_all(skin.image, parts.image)
-					append_all(skin.imageset, parts.imageset)
-					append_all(skin.value, parts.value)
-					append_all(skin.text, parts.text)
-					append_all(skin.panel, parts.panel)
-					append_all(skin.slider, parts.slider)
-					if parts.songlist then
-						skin.songlist.id = parts.songlist.id
-						skin.songlist.center = parts.songlist.center
-						append_all(skin.songlist.clickable, parts.songlist.clickable)
-						append_all(skin.songlist.listoff, parts.songlist.listoff)
-						append_all(skin.songlist.liston, parts.songlist.liston)
-						append_all(skin.songlist.text, parts.songlist.text)
-						append_all(skin.songlist.level, parts.songlist.level)
-						append_all(skin.songlist.lamp, parts.songlist.lamp)
-						append_all(skin.songlist.playerlamp, parts.songlist.playerlamp)
-						append_all(skin.songlist.rivallamp, parts.songlist.rivallamp)
-						append_all(skin.songlist.trophy, parts.songlist.trophy)
-						append_all(skin.songlist.label, parts.songlist.label)
-						skin.songlist.graph = parts.songlist.graph
-					end				
-					append_all(skin.graph, parts.graph)
-					append_all(skin.judgegraph, parts.judgegraph)
-					append_all(skin.bpmgraph, parts.bpmgraph)
-					append_all(skin.customEvents, parts.customEvents)
-					append_all(skin.customTimers, parts.customTimers)
-					append_all(skin.destination, parts.destination)
-					load_log:write("...OK\n")
-				else
-					print("m-select error: " .. tostring(parts))
-					load_log:write("...NG\n")
-				end
-			else
-				local parts_status, parts = pcall(function() return dofile(path).parts end)
-				if parts_status and parts then
-					append_all(skin.property, parts.property)
-					append_all(skin.filepath, parts.filepath)
-					append_all(skin.offset, parts.offset)
-					append_all(skin, parts)
-					load_log:write("...OK\n")
-				else
-					print("m-select error: " .. tostring(parts))
-					load_log:write("...NG\n")
-				end
+	local loaded_parts = {}
+	local has_detail_menu = false
+	local parts_dir = "skin/" .. folder_name .. "/customize/advanced/"
+	local f = io.open(parts_dir .. "enable.txt", "r")
+	local load_log = io.open(parts_dir .. "load_log.txt", "w")
+	for l in f:lines() do
+		load_log:write(l)
+		local ok, parts = pcall(function()
+			local module = dofile(parts_dir .. l)
+			if skin_config then return module.load() end
+			return module.parts
+		end)
+		if ok and parts then
+			table.insert(loaded_parts, parts)
+			if skin_config and parts.bmzDetailMenu then has_detail_menu = true end
+			load_log:write("...OK\n")
+		else
+			print("m-select error: " .. tostring(parts))
+			load_log:write("...NG\n")
+		end
+	end
+	f:close()
+	load_log:close()
+
+	for _, parts in ipairs(loaded_parts) do
+		local is_v1 = not parts.bmzDetailMenu
+			and parts.bmzDetailOptions == 1 and parts.bmzDetailOptionsNumbers == true
+		if not skin_config then
+			append_all(skin.property, parts.property)
+			append_all(skin.filepath, parts.filepath)
+			append_all(skin.offset, parts.offset)
+			append_all(skin, parts)
+		elseif not (has_detail_menu and is_v1) then
+			if parts.bmzBattleInfo then skin.bmzBattleInfo = true end
+			if parts.bmzDetailMenu then
+				skin.bmzDetailMenu = parts.bmzDetailMenu
+			elseif is_v1 then
+				skin.bmzDetailOptions = 1
+				skin.bmzDetailOptionsNumbers = true
+				skin.bmzDetailOptionsClose = parts.bmzDetailOptionsClose == true
+			end
+			for _, field in ipairs({"property", "filepath", "offset", "source", "font", "image",
+					"imageset", "value", "text", "panel", "slider", "graph", "judgegraph", "bpmgraph",
+					"customEvents", "customTimers", "destination"}) do
+				append_all(skin[field], parts[field])
+			end
+			if parts.songlist then
+				skin.songlist.id = parts.songlist.id
+				skin.songlist.center = parts.songlist.center
+				append_all(skin.songlist.clickable, parts.songlist.clickable)
+				append_all(skin.songlist.listoff, parts.songlist.listoff)
+				append_all(skin.songlist.liston, parts.songlist.liston)
+				append_all(skin.songlist.text, parts.songlist.text)
+				append_all(skin.songlist.level, parts.songlist.level)
+				append_all(skin.songlist.lamp, parts.songlist.lamp)
+				append_all(skin.songlist.playerlamp, parts.songlist.playerlamp)
+				append_all(skin.songlist.rivallamp, parts.songlist.rivallamp)
+				append_all(skin.songlist.trophy, parts.songlist.trophy)
+				append_all(skin.songlist.label, parts.songlist.label)
+				skin.songlist.graph = parts.songlist.graph
 			end
 		end
-		f:close()
-		load_log:close()
 	end
-	
-	-- Replace only the built-in Assist artwork, including its closing animation.
-	-- A disabled or failed detail part leaves the original destinations intact.
 	if skin.bmzDetailOptions == 1 then
 		local destinations = {}
 		for _, destination in ipairs(skin.destination) do
