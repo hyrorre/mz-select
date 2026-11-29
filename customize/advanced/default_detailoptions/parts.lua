@@ -1,6 +1,6 @@
 -- BMZ declarative detail menu. Coordinates below use a top-left origin.
 local function load()
-	if not bmz or bmz.get_option("bmz_detail_menu_templates", "0") ~= "1"
+	if not bmz or bmz.get_option("bmz_detail_menu", "0") ~= "1"
 			or bmz.get_option("bmz_detail_options", "0") ~= "1" then return nil end
 	local prefix = "mz_detail_"
 	local function id(name) return prefix .. name end
