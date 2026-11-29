@@ -1,11 +1,11 @@
 -- BMZ declarative detail menu. Coordinates below use a top-left origin.
 local function load()
-	if not bmz or bmz.get_option("bmz_detail_menu", "0") ~= "1"
+	if not bmz or bmz.get_option("bmz_detail_menu_templates", "0") ~= "1"
 			or bmz.get_option("bmz_detail_options", "0") ~= "1" then return nil end
 	local prefix = "mz_detail_"
 	local function id(name) return prefix .. name end
 	local menu = {id = id("menu"), slots = 7, center = 3, step = {274, 0}, raise = 24,
-		overscanStart = 300, choicePositions = {}, rows = {}, footer = {}}
+		overscanStart = 300, transition = {dx = -1920, time = 300, acc = 2}, choicePositions = {}}
 	for choice = 0, 7 do menu.choicePositions[choice + 1] = {0, -choice * 50} end
 	local parts = {
 		bmzDetailMenu = menu,
@@ -59,18 +59,18 @@ local function load()
 
 	local function layer(name, x, y, w, h, options)
 		local entry = options or {}
-		local function frame(px)
-			local f = {time = 0, x = px, y = 1080 - y - h, w = w, h = h, acc = 2, a = entry.alpha or 255}
-			if entry.color then f.r, f.g, f.b = table.unpack(entry.color) end
-			return f
-		end
-		entry.open = {id = id(name), loop = 300, dst = {frame(x - 1920), {time = 300, x = x}}, blend = entry.blend}
-		if not entry.action then
-			entry.close = {id = id(name), loop = -1, dst = {frame(x), {time = 300, x = x - 1920}}, blend = entry.blend}
-		end
+		local frame = {x = x, y = 1080 - y - h, w = w, h = h, a = entry.alpha}
+		if entry.color then frame.r, frame.g, frame.b = table.unpack(entry.color) end
+		entry.destination = {id = id(name), dst = {frame}, blend = entry.blend}
 		entry.color, entry.alpha, entry.blend = nil, nil, nil
 		return entry
 	end
+	menu.background = {{
+		open = {id = id("shade"), loop = 300,
+			dst = {{time = 0, x = 0, y = 0, w = 1920, h = 1080, a = 0}, {time = 300, a = 255}}},
+		close = {id = id("shade"), loop = -1,
+			dst = {{time = 0, x = 0, y = 0, w = 1920, h = 1080, a = 255}, {time = 300, a = 0}}},
+	}}
 	menu.rows = {
 		layer("hit", 9, 180, 258, 550, {action = "select"}),
 		layer("fill", 9, 180, 258, 550, {bind = "category"}),
@@ -97,17 +97,11 @@ local function load()
 		layer("auxiliary", 24, 836, 1870, 30, {bind = "auxiliary", color = {178, 202, 211}}),
 		layer("reason", 24, 876, 1870, 30, {bind = "reason", color = {223, 197, 143}}),
 	}
-	parts.destination = {
-		{id = id("shade"), bmzDetailMenuOnly = true, op = {19300, 22}, timer = 22, loop = 300,
-			dst = {{time = 0, x = 0, y = 0, w = 1920, h = 1080, a = 0}, {time = 300, a = 255}}},
-		{id = id("shade"), bmzDetailMenuOnly = true, op = {19300, -22}, timer = 32, loop = -1,
-			dst = {{time = 0, x = 0, y = 0, w = 1920, h = 1080, a = 255}, {time = 300, a = 0}}},
-		{id = menu.id, bmzDetailMenuOnly = true},
-	}
+	parts.destination = {{id = menu.id, bmzDetailMenuOnly = true}}
 	-- Keep auxiliary rows out of the pillarbox, preserving transparency inside the canvas.
 	for _, x in ipairs({-1920, 1920}) do
-		table.insert(parts.destination, {id = id("black"), bmzDetailMenuOnly = true, op = {19300},
-			dst = {{x = x, y = 0, w = 1920, h = 1080}}})
+		table.insert(menu.footer, {always = true, destination = {
+			id = id("black"), dst = {{x = x, y = 0, w = 1920, h = 1080}}}})
 	end
 	return parts
 end
