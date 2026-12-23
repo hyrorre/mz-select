@@ -497,6 +497,7 @@ local function main()
 						isPractice = true
 					end
 				end
+				return true
 			end, stretch = 3, dst = {{x = 0, y = 0, w = 1920, h = 1080}}},
 		
 		{id = "frame-lane",	dst = {{x = 32, y = 0, w = 502, h = 1080}}},
