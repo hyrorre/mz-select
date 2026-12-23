@@ -26,7 +26,7 @@ default_dispIrWebsite/parts.lua...OK
 default_readme2/parts.lua...OK
 default_achievement/parts.lua...OK
 default_favorite/parts.lua...OK
-default_exoption/parts.lua...OK
+default_exoption2/parts.lua...OK
 default_coveroptionbutton/parts.lua...OK
 default_volumeslider2/parts.lua...OK
 default_mascot/parts.lua...OK

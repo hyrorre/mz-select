@@ -94,6 +94,12 @@ local function main()
 		skin[k] = v
 	end
 	
+	local function append_all(t1, t2)
+		for i, v in pairs(t2) do
+			table.insert(t1, v)
+		end
+	end
+	
 	local function isLeftSc()		return skin_config.option[SC_SIDE] == SC_LEFT end
 	local function isRightSc()		return skin_config.option[SC_SIDE] == SC_RIGHT end
 	local function is7keys()		return skin.type == 0 end
@@ -178,6 +184,8 @@ local function main()
 		end
 	end
 	
+	local isPractice = false
+
 	skin.source = {
 		{id = "src-bg",			path = "customize/background/*"},
 		{id = "src-parts",		path = "parts/parts.png"},
@@ -191,6 +199,10 @@ local function main()
 		{id = "src-dance",		path = "customize/dance/*" .. "/" .. dancer_settings.filename},
 		{id = "src-moving",		path = "customize/moving_mascot/*.png"},
 		{id = "src-filter",		path = "parts/filter.png"}
+	}
+	
+	skin.font = {
+		{id = "font1", path = "parts/font/ttf/mgenplus-1c-medium.ttf"}
 	}
 	
 	skin.image = {
@@ -353,6 +365,19 @@ local function main()
 		{id = "judgen-dummy", src = "src-judge", x = 2048, y = 2048, w = 550, h = 168, divx = 10, divy = 2, digit = 6, ref = 75, cycle = 80}
 	}
 	
+	skin.text = {
+		{id = "practiceItem1", font = "font1", size = 18, ref = 1040},
+		{id = "practiceItem2", font = "font1", size = 18, ref = 1041},
+		{id = "practiceItem3", font = "font1", size = 18, ref = 1042},
+		{id = "practiceItem4", font = "font1", size = 18, ref = 1043},
+		{id = "practiceItem5", font = "font1", size = 18, ref = 1044},
+		{id = "practiceItem6", font = "font1", size = 18, ref = 1045},
+		{id = "practiceItem7", font = "font1", size = 18, ref = 1046},
+		{id = "practiceItem8", font = "font1", size = 18, ref = 1047},
+		{id = "practiceItem9", font = "font1", size = 18, ref = 1048},
+		{id = "practiceItem10", font = "font1", size = 18, ref = 1049}
+	}
+	
 	skin.slider = {
 		{id = "lanecover", src = "src-lanecover", x = 0, y = 0, w = -1, h = -1, angle = 2, range = 900, type = 4},
 		{id = "song-progress", src = "src-parts", x = 502, y = 1060, w = 10, h = 20, angle = 2, range = 780, type = 6}
@@ -463,8 +488,16 @@ local function main()
 	
 	skin.bpmgraph = {{id = "bpmgraph"}}
 	
+	skin.practice = {id = "practice", visibleItems = 10}
+	
 	skin.destination = {
-		{id = "background", stretch = 3, dst = {{x = 0, y = 0, w = 1920, h = 1080}}},
+		{id = "background", draw = function()
+				if not isPractice then
+					if main_state.option(1080) then
+						isPractice = true
+					end
+				end
+			end, stretch = 3, dst = {{x = 0, y = 0, w = 1920, h = 1080}}},
 		
 		{id = "frame-lane",	dst = {{x = 32, y = 0, w = 502, h = 1080}}},
 		
@@ -597,6 +630,29 @@ local function main()
 		{id = "moving-mascot", filter = 1, op = {MASCOT_MOVING}, dst = {{x = 598, y = 80, w = 86, h = 86}}},
 		
 		{id = "ready", loop = -1, timer = 40, offset = 3, dst = {{time = 0, x = geometry.ready_x, y = 260, w = 230, h = 27, a = 0},{time = 100, a = 255},{time = 800},{time = 1000, y = 242, a = 0}}},
+		
+		{id = -110, draw = function() return isPractice end, dst = {{x = 571, y = 232, w = 1280, h = 720}}},
+		{id = "practice", dst = {{x = 571, y = 232, w = 1280, h = 720}}},
+		{id = "practiceItem1", op = {1080, 3000}, dst = {{x = 771, y = 700, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem2", op = {1080, 3001}, dst = {{x = 771, y = 675, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem3", op = {1080, 3002}, dst = {{x = 771, y = 650, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem4", op = {1080, 3003}, dst = {{x = 771, y = 625, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem5", op = {1080, 3004}, dst = {{x = 771, y = 600, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem6", op = {1080, 3005}, dst = {{x = 771, y = 575, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem7", op = {1080, 3006}, dst = {{x = 771, y = 550, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem8", op = {1080, 3007}, dst = {{x = 771, y = 525, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem9", op = {1080, 3008}, dst = {{x = 771, y = 500, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem10", op = {1080, 3009}, dst = {{x = 771, y = 475, w = 500, h = 18, a = 96}}},
+		{id = "practiceItem1", op = {1080, 3020}, dst = {{x = 771, y = 700, w = 500, h = 18}}},
+		{id = "practiceItem2", op = {1080, 3021}, dst = {{x = 771, y = 675, w = 500, h = 18}}},
+		{id = "practiceItem3", op = {1080, 3022}, dst = {{x = 771, y = 650, w = 500, h = 18}}},
+		{id = "practiceItem4", op = {1080, 3023}, dst = {{x = 771, y = 625, w = 500, h = 18}}},
+		{id = "practiceItem5", op = {1080, 3024}, dst = {{x = 771, y = 600, w = 500, h = 18}}},
+		{id = "practiceItem6", op = {1080, 3025}, dst = {{x = 771, y = 575, w = 500, h = 18}}},
+		{id = "practiceItem7", op = {1080, 3026}, dst = {{x = 771, y = 550, w = 500, h = 18}}},
+		{id = "practiceItem8", op = {1080, 3027}, dst = {{x = 771, y = 525, w = 500, h = 18}}},
+		{id = "practiceItem9", op = {1080, 3028}, dst = {{x = 771, y = 500, w = 500, h = 18}}},
+		{id = "practiceItem10", op = {1080, 3029}, dst = {{x = 771, y = 475, w = 500, h = 18}}},
 		
 		{id = -110, loop = 500, timer = 3, dst = {{time = 0, x = 0, y = 1080, w = 1920, h = 1080},{time = 500, y = 0}}},
 		{id = -110, loop = 500, timer = 2, dst = {{time = 0, x = 0, y = 0, w = 1920, h = 1080, a = 0},{time = 500, a = 255}}},

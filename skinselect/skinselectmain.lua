@@ -60,7 +60,12 @@ local function main()
 	
 	skin.slider = {}
 	
-	skin.destination = {{id = "bg", dst = {{x = 0, y = 0, w = 1920, h = 1080}}}}
+	skin.skinpreview = {id = "preview"}
+	
+	skin.destination = {
+		{id = "bg", dst = {{x = 0, y = 0, w = 1920, h = 1080}}},
+		{id = "preview", dst = {{x = 310, y = 10, w = 1600, h = 900}}}
+	}
 
 	skin.skinSelect = {
 		defaultType			= 0,
@@ -95,7 +100,6 @@ local function main()
 		append_all(skin.destination, parts.destination)
 	end
 	-- タイプセレクトここまで
-	
 	
 	-- カスタマイズウインドウここから
 	do

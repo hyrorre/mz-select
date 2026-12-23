@@ -288,6 +288,9 @@ local function main()
 	local bpmPreviewLeadMs = ({[2130] = 500, [2131] = 1000, [2132] = 1500, [2133] = 2000, [2134] = 3000, [2135] = 4000})[
 		skin_config.option["BPM変化予告タイミング"] or 2133] or 2000
 	
+	-- プラクティス判定用
+	local isPractice = false
+	
 	local value_offset = {}
 	value_offset.lane = {
 		a = skin_config.offset["レーンの明るさ(-255 ~ 0)"].a * -1
@@ -745,6 +748,7 @@ local function main()
 	skin.timingvisualizer = {}
 	skin.destination = {}
 	skin.customTimers = {}
+	skin.practice = {id = "practice", visibleItems = 10}
 	
 	do
 		local parts = {
@@ -755,12 +759,20 @@ local function main()
 			start	= {},
 			close	= {},
 			failed	= {},
-			custom	= {}
+			custom	= {},
+			practice = {}
 		}
 		
 		-- 背景
 		parts.bg.destination = {
-			{id = -110, dst = {geo.bg}}
+			-- ここでプラクティスかどうかの判定を行う
+			{id = -110, draw = function()
+				if not isPractice then
+					if main_state.option(1080) then
+						isPractice = true
+					end
+				end
+			end, dst = {geo.bg}}
 		}
 		
 		append_all(skin.destination, parts.bg.destination)
@@ -798,6 +810,7 @@ local function main()
 				{id = "img_bga_bgi", timer = 41, loop = 0, op = {981}, filter = 1, stretch = 3, dst = {geo.bga_bg}},
 				{id = "img_bga_bgi", timer = 41, loop = 0, op = {981}, filter = 1, stretch = 1, dst = {geo.bga_main}},
 				
+				{id = -110, draw = function() return isPractice end, dst = {{x = 0, y = 0, w = 1920, h = 1080}}},
 				{id = -110, loop = 500, dst = {geo.bga, {time = 500, a = 0, acc = 2}}},
 				
 				{id = -101, filter = 1, stretch = 1,						op = {80, 195}, dst = {geo.bga_main}}, -- BACKBMP
@@ -840,6 +853,7 @@ local function main()
 				{id = "img_bga_bgi", timer = 41, loop = 0, op = {981}, filter = 1, stretch = 3, dst = {geo.bga_bg}},
 				{id = "img_bga_bgi", timer = 41, loop = 0, op = {981}, filter = 1, stretch = 1, dst = {geo.bga_main}},
 				
+				{id = -110, draw = function() return isPractice end, dst = {{x = 0, y = 0, w = 1920, h = 1080}}},
 				{id = -110, loop = 500, dst = {geo.bga_main, {time = 500, a = 0, acc = 2}}},
 				
 				{id = -101, filter = 1, stretch = 1,						op = {80, 195}, dst = {geo.backbmp}}, -- BACKBMP
@@ -893,6 +907,7 @@ local function main()
 				{id = "img_bga_bgi", timer = 41, loop = 0, op = {981}, filter = 1, stretch = 3, dst = {geo.bga_bg}},
 				{id = "img_bga_bgi", timer = 41, loop = 0, op = {981}, filter = 1, stretch = 1, dst = {geo.bga_main}},
 				
+				{id = -110, draw = function() return isPractice end, dst = {{x = 0, y = 0, w = 1920, h = 1080}}},
 				{id = -110, loop = 500, dst = {geo.bga, {time = 500, a = 0, acc = 2}}},
 				
 				{id = -101, filter = 1, stretch = 1,						op = {80, 195}, dst = {geo.bga_main}}, -- BACKBMP
@@ -1838,6 +1853,21 @@ local function main()
 				append_all(skin.destination, parts.custom.destination)
 			end
 		end
+		
+		-- プラクティス用パーツ
+		parts.practice.text = {}
+		parts.practice.destination = {
+			{id = "practice", dst = {{x = geo.bga.x, y = geo.bga.y, w = geo.bga.w, h = geo.bga.h}}}
+		}
+		local visibleItems = 10
+		local rowHeight = 24
+		for i = 1, visibleItems do
+			table.insert(parts.practice.text, {id = "practiceItem" .. i, font = "font1", size = 18, ref = 1039 + i})
+			table.insert(parts.practice.destination,{id = "practiceItem" .. i, op = {1080, 2999 + i}, dst = {{x = geo.bga.x + (geo.bga.w / 2) - 100, y = 700 - (rowHeight * i), w = geo.bga.w, h = 18, a = 96}}})
+			table.insert(parts.practice.destination,{id = "practiceItem" .. i, op = {1080, 3019 + i}, dst = {{x = geo.bga.x + (geo.bga.w / 2) - 100, y = 700 - (rowHeight * i), w = geo.bga.w, h = 18}}})
+		end
+		append_all(skin.text, parts.practice.text)
+		append_all(skin.destination, parts.practice.destination)
 		
 		-- 全体の演出
 		-- 開始
