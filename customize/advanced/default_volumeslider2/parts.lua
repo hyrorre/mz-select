@@ -45,7 +45,7 @@ local function load()
 	local button_x = 650
 	local button_y = 990
 	local bg_x = button_x -- - 54
-	local bg_y = button_y - 169 - 36
+	local bg_y = button_y - 169 - 36 - 36
 	local slider_m_x = bg_x + 35
 	local slider_k_x = bg_x + 69
 	local slider_b_x = bg_x + 103
