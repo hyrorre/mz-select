@@ -28,7 +28,7 @@ local function load()
 	local function sprite(name, x, y, w, h, source)
 		table.insert(parts.image, {id = id(name), src = id(source or "art"), x = x, y = y, w = w, h = h})
 	end
-	local categories = {0, 0, 1, 0, 2, 4, 3, 0}
+	local categories = {0, 0, 1, 0, 2, 4, 3, 0, 1}
 	local function cards(name, y, w, h)
 		local images = {}
 		for index = 0, 4 do sprite(name .. index, index * 260, y, w, h) end
@@ -51,6 +51,7 @@ local function load()
 	text("status", 18, 1)
 	text("external", 21, 1)
 	text("choice", 21, 1, "choices")
+	text("scoreChoice", 21, 1)
 	text("category", 22)
 	text("value", 21, 2)
 	text("description", 22)
@@ -82,8 +83,11 @@ local function load()
 		layer("external", 138, 652, 238, 30, {bind = "valueLabel", when = {"outsideChoices"}, color = {223, 197, 143}}),
 		layer("button", 15, 245, 246, 50, {choices = true}),
 		layer("cursor", 15, 245, 246, 50, {choices = true, when = {"choiceSelected"}, blend = 2}),
-		layer("choice", 138, 259, 220, 24, {choices = true, bind = "choiceLabel", when = {"effective"}}),
-		layer("choice", 138, 259, 220, 24, {choices = true, bind = "choiceLabel", unless = {"effective"}, color = {176, 176, 176}}),
+		layer("choice", 138, 259, 220, 24, {choices = true, bind = "choiceLabel", categories = {1, 2, 3, 4, 5, 6, 7}, when = {"effective"}}),
+		layer("choice", 138, 259, 220, 24, {choices = true, bind = "choiceLabel", categories = {1, 2, 3, 4, 5, 6, 7}, unless = {"effective"}, color = {176, 176, 176}}),
+		-- Localized and user-configured IR labels need the regular text font.
+		layer("scoreChoice", 138, 259, 220, 24, {choices = true, bind = "choiceLabel", categories = {8}, when = {"effective"}}),
+		layer("scoreChoice", 138, 259, 220, 24, {choices = true, bind = "choiceLabel", categories = {8}, unless = {"effective"}, color = {176, 176, 176}}),
 		layer("hit", 15, 245, 246, 50, {choices = true, action = "choose", when = {"choiceEditable"}}),
 		layer("button", 15, 245, 246, 50, {when = {"numeric"}}),
 		layer("choice", 138, 259, 220, 24, {bind = "valueLabel", when = {"numeric"}}),
